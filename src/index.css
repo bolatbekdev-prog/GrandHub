@@ -17,3 +17,8 @@ body {
   color: var(--foreground);
   font-family: sans-serif;
 }
+
+button:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 4px;
+}
