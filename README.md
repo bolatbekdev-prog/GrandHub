@@ -1,75 +1,36 @@
 # GrandHub
-GrandHub — studentlerdi stipendiyalar, mentorlar hám jasalma intellektke tiykarlanǵan kórsetpeler menen baylanıstıratuǵın global bilimlendiriw platforması.
 
-## Hozirgi holat
+Responsive scholarship discovery and preparation workspace built with React, TypeScript and Vite.
 
-Bu repo hozircha platformaning dastlabki **frontend demosidir**. Ishlaydigan qism: bosh sahifa va tugma orqali ochilib-yopiladigan animatsion xabar. Stipendiyalar katalogi, mentorlar, AI tavsiyalar, ro‘yxatdan o‘tish, backend va ma’lumotlar bazasi hali yaratilmagan.
+## Features
 
-Texnologiyalar: React 18, TypeScript, Vite 8, Tailwind CSS 4 va Framer Motion. Sayt statik fayllar sifatida deploy qilinadi. Hozirgi versiya uchun environment variable yoki maxfiy kalit kerak emas.
+- Official Chevening, Erasmus Mundus and DAAD program links
+- Search and country filters, saved programs
+- Preparation checklist, progress and JSON export
+- Light/dark theme, mobile navigation, FAQ and privacy explanation
 
-## Lokal ishga tushirish
+## Data and limits
 
-Node.js 22.12+ yoki 24 LTS tavsiya qilinadi; Node.js 20.19+ ham qo‘llab-quvvatlanadi.
+Bookmarks and checklist are stored only in this browser (localStorage), with safe parsing and storage failure handling. No account or cross-device synchronization. Mentor messaging, shared forum, AI and translations are not implemented. This release is not the full product shown in the reference video. Program application windows must be checked at the official source.
 
-```bash
+## Development
+
+Node 20.19+ or 22.12+.
+
+```sh
 npm ci
 npm run dev
-```
-
-```bash
-npm run typecheck
 npm run build
 npm run preview
-npm audit
 ```
 
-`build` avval TypeScript tekshiruvini bajaradi, keyin natijani `dist/` papkasiga yozadi. Paket versiyalari `package-lock.json` bilan qayta tiklanadigan tarzda saqlanadi.
+Build includes strict TypeScript checking. Vercel uses npm ci and serves dist. No credentials or environment variables are required for this release.
 
-## Vercel
+## Verification
 
-GitHub reposini Vercel loyihasiga ulang va production branch sifatida `main` ni tanlang. `vercel.json` quyidagi sozlamalarni belgilaydi:
+Production build and typecheck passed. Browser checks confirmed bookmarks and checklist survive reload; no browser warnings/errors were captured in those flows.
 
-- Framework: Vite
-- Install: `npm ci`
-- Build: `npm run build`
-- Output: `dist`
-- Root directory: repo ildizi
+## Attribution
 
-## Texnik tahlil va tuzatishlar
-
-Boshlang‘ich commit: `0c6e88a`.
-
-| Topilgan muammo | Tuzatish |
-| --- | --- |
-| `index.html` yo‘q, Vite kirish nuqtasi mavjud emas | HTML kirish fayli, til, viewport va sahifa metama’lumotlari qo‘shildi |
-| `src / App.tsx` va `src/src/index.css` importlarga mos emas | Fayllar `src/App.tsx` va `src/index.css` ga ko‘chirildi |
-| Tailwind 4 build integratsiyasi yo‘q | Rasmiy `@tailwindcss/vite` plagini ulandi |
-| `AnimatePresence` oddiy `div` bilan haqiqiy animatsiya bermaydi | `motion.div` va kirish/chiqish animatsiyasi qo‘shildi |
-| TypeScript tekshiruvi va lockfile yo‘q | Strict `tsconfig`, tip paketlari, build ichida typecheck va npm lockfile qo‘shildi |
-| Tugma holati yordamchi texnologiyalarga berilmaydi | `aria-expanded`, `aria-controls`, live region, fokus va reduced-motion qo‘llovi qo‘shildi |
-| Ishlatilmaydigan UI kutubxonalari bor | Import qilinmagan beshta dependency olib tashlandi |
-| Vercel sozlamalari va yo‘riqnoma yo‘q | Build konfiguratsiyasi va ushbu hujjat qo‘shildi; `.vercel/` Git’dan chiqarildi |
-
-### Arxitektura va cheklovlar
-
-- `src/main.tsx`: React ilovasini DOM’ga ulaydi.
-- `src/App.tsx`: mahalliy React state bilan demo xabarini boshqaradi.
-- `src/index.css`: Tailwind va asosiy rang/fokus qoidalari.
-- `vite.config.ts`: React/Tailwind build plaginlari va import aliaslari.
-- API so‘rovlari, sessiyalar, foydalanuvchi ma’lumotlari yoki doimiy saqlash mavjud emas. Sahifa yangilanganda demo holati tiklanadi.
-- Ko‘rib chiqilgan manba fayllarida credential topilmadi. Bu mustaqil to‘liq xavfsizlik auditi degani emas.
-
-### Keyingi mahsulot bosqichlari
-
-1. Stipendiya ma’lumotlari modeli, tekshirilgan manbalar, qidiruv va filtrlar.
-2. Autentifikatsiya, foydalanuvchi profili va server tomonida ruxsat nazorati.
-3. Mentor profillari, uchrashuvlar va admin moderatsiyasi.
-4. Server orqali AI integratsiyasi, so‘rov limitlari va xarajat nazorati.
-5. Ma’lumotlar bazasi migratsiyalari, API/integratsion testlar va monitoring.
-
-Build sozlamalari [Vite](https://vite.dev/guide/) va [Tailwind Vite integratsiyasi](https://tailwindcss.com/docs/installation/using-vite) hujjatlariga moslashtirildi.
-
-## Manba va litsenziya
-
-Asl loyiha: [utebaevabdirasul-sudo/GrandHub](https://github.com/utebaevabdirasul-sudo/GrandHub).
-MIT litsenziyasi va asl muallifning copyright yozuvi `LICENSE` faylida saqlangan.
+Original repository: https://github.com/utebaevabdirasul-sudo/GrandHub
+MIT license and original copyright retained in LICENSE.
