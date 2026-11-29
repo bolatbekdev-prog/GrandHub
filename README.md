@@ -1,4 +1,4 @@
-# GrandHub
+# Uni grand
 
 Responsive scholarship discovery and preparation workspace built with React, TypeScript and Vite.
 
