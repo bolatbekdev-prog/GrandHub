@@ -1,37 +1,28 @@
 # Uni grand
 
-Responsive scholarship discovery and preparation workspace built with React, TypeScript and Vite.
+Scholarship discovery and preparation workspace built with React, TypeScript, Vite and Vercel Functions.
 
 ## Features
 
-- Official Chevening, Erasmus Mundus and DAAD program links
-- Search and country filters, saved programs
-- Preparation checklist, progress and JSON export
-- Light/dark theme, mobile navigation, FAQ and privacy explanation
-- Sample mentor profiles, search/filter, accessible dialogs and local message drafts
-- Local community questions, replies, likes, search and category filters
-- Floating guidance chat with topic shortcuts, official source links and clear demo labeling
+- Official Chevening, Erasmus Mundus and DAAD links; search and country filters
+- Browser-local saved programs, checklist, progress and JSON export
+- Gemini chat through a server-only Vercel AI Gateway endpoint
+- Navy/gold winter identity using the supplied logo, glass globe and reduced-motion-aware scroll effects
+- Responsive navigation, light/dark themes and privacy FAQ
 
-## Data and limits
-
-Bookmarks and checklist are stored only in this browser (localStorage), with safe parsing and storage failure handling. No account or cross-device synchronization. Mentor profiles are fictional samples and messages are local drafts only. Forum posts/replies/likes persist in this browser and are not shared. The assistant uses deterministic prepared guidance, not a generative AI service; chat is not persisted. Translations and user accounts are not implemented. This release is not the full product shown in the reference video. Program application windows must be checked at the official source.
+Fictional mentors and the simulated community are no longer exposed. Existing browser data is not deleted. Bookmarks/checklists remain local, without account or cross-device synchronization. Application dates must be verified with official providers. AI does not browse live sources and can make mistakes.
 
 ## Development
 
-Node 20.19+ or 22.12+.
+Use Node 20.19+ or 22.12+. Run `npm ci`, `npm run dev`, and `npm run build` (includes TypeScript checking). `npm run preview` serves the static build only; use `vercel dev` or a Vercel deployment to test `/api/chat`.
 
-```sh
-npm ci
-npm run dev
-npm run build
-npm run preview
-```
+On Vercel, chat authenticates using `VERCEL_OIDC_TOKEN`, or an existing server-only `AI_GATEWAY_API_KEY`. AI Gateway access/credits must be enabled for the team. Model: `google/gemini-3.5-flash-lite`, verified in the live catalog. Never put credentials in VITE variables. Requests are limited to 12 messages, 18,000 serialized characters, 1,200 output tokens and a 25-second upstream timeout. Error responses never expose credentials or raw provider errors.
 
-Build includes strict TypeScript checking. Vercel uses npm ci and serves dist. No credentials or environment variables are required for this release.
+Chat text is sent through Vercel AI Gateway to Google; it is not saved by the application. Avoid sensitive personal information. Configure a project budget and edge rate limit before increasing public traffic.
 
-## Verification
+## Visual assets
 
-Production build and typecheck passed. Browser checks confirmed bookmarks and checklist survive reload; no browser warnings/errors were captured in those flows. Additional browser checks covered question creation, replies surviving reload, mentor draft saving, assistant CV guidance and 390px mobile layouts.
+`public/assets/uni-grand-logo.png` is the user's supplied logo, displayed non-destructively with a circular CSS frame. `public/assets/winter-globe.png` was created with the built-in imagegen tool. Prompt: a photorealistic navy Earth inside a winter glass snow globe, gold orbit, frosted continents, crystalline snowflakes and gold stars, transparent background, no text. Scroll movement is implemented with Framer Motion; reduced-motion preferences disable it.
 
 ## Attribution
 
