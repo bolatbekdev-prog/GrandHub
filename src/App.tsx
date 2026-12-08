@@ -12,7 +12,7 @@ function read(key:string):string[]{try { const data=JSON.parse(localStorage.getI
 export default function App(){
  const [page,setPage]=useState('home'),[query,setQuery]=useState(''),[country,setCountry]=useState('Barchasi');
  const [saved,setSaved]=useState<string[]>(()=>read('grandhub:saved')),[done,setDone]=useState<string[]>(()=>read('grandhub:tasks'));
- const [notice,setNotice]=useState(''),[light,setLight]=useState(false),[menu,setMenu]=useState(false);
+ const [notice,setNotice]=useState(''),[light,setLight]=useState(true),[menu,setMenu]=useState(false);
  useEffect(()=>{try{localStorage.setItem('grandhub:saved',JSON.stringify(saved));localStorage.setItem('grandhub:tasks',JSON.stringify(done));}catch{setNotice('Brauzerda saqlash imkoni yo‘q. Ro‘yxatingizni eksport qiling.')}},[saved,done]);
  function go(value:string){setPage(value);setMenu(false);window.scrollTo({top:0,behavior:'smooth'});}
  function toggle(id:string){setSaved(s=>s.includes(id)?s.filter(x=>x!==id):[...s,id]);}
