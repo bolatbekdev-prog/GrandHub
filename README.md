@@ -16,7 +16,7 @@ Fictional mentors and the simulated community are no longer exposed. Existing br
 
 Use Node 20.19+ or 22.12+. Run `npm ci`, `npm run dev`, and `npm run build` (includes TypeScript checking). `npm run preview` serves the static build only; use `vercel dev` or a Vercel deployment to test `/api/chat`.
 
-On Vercel, chat authenticates using `VERCEL_OIDC_TOKEN`, or an existing server-only `AI_GATEWAY_API_KEY`. AI Gateway access/credits must be enabled for the team. Model: `google/gemini-3.5-flash-lite`, verified in the live catalog. Never put credentials in VITE variables. Requests are limited to 12 messages, 18,000 serialized characters, 1,200 output tokens and a 25-second upstream timeout. Error responses never expose credentials or raw provider errors.
+On Vercel, chat authenticates using the per-request `x-vercel-oidc-token` (or `VERCEL_OIDC_TOKEN` locally), or an existing server-only `AI_GATEWAY_API_KEY`. AI Gateway access/credits must be enabled for the team. Model: `google/gemini-3.5-flash-lite`, verified in the live catalog. Never put credentials in VITE variables. Requests are limited to 12 messages, 18,000 serialized characters, 1,200 output tokens and a 25-second upstream timeout. Error responses never expose credentials or raw provider errors.
 
 Chat text is sent through Vercel AI Gateway to Google; it is not saved by the application. Avoid sensitive personal information. Configure a project budget and edge rate limit before increasing public traffic.
 

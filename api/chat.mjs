@@ -18,7 +18,7 @@ export default async function handler(req, res) {
   try { body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; } catch { return res.status(400).json({error:'So‘rov formati noto‘g‘ri.'}); }
   const messages = body?.messages;
   if (!Array.isArray(messages) || !messages.length || messages.length > 12 || messages.some(m=>!m || !['user','assistant'].includes(m.role) || typeof m.content !== 'string' || !m.content.trim() || m.content.length > 3000) || messages.at(-1).role !== 'user' || JSON.stringify(messages).length > 18000) return res.status(400).json({error:'Savol juda uzun yoki so‘rov formati noto‘g‘ri.'});
-  const key = process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN;
+  const key = process.env.AI_GATEWAY_API_KEY || (process.env.VERCEL === '1' ? req.headers['x-vercel-oidc-token'] : undefined) || process.env.VERCEL_OIDC_TOKEN;
   if (!key) return res.status(503).json({error:'AI ulanishi hali sozlanmagan. Keyinroq qayta urinib ko‘ring.'});
   try {
     const result = await fetch('https://ai-gateway.vercel.sh/v1/chat/completions', {
