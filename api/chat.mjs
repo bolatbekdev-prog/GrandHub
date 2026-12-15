@@ -19,9 +19,9 @@ function allowedOrigin(req,origin){
 }
 async function accountId(req){
   const token=String(req.headers.authorization||'').replace(/^Bearer\s+/i,'');
-  const project=process.env.SUPABASE_URL,anon=process.env.SUPABASE_ANON_KEY;
-  if(!token||!project||!anon)return null;
-  try{const r=await fetch(`${project.replace(/\/$/,'')}/auth/v1/user`,{headers:{apikey:anon,Authorization:`Bearer ${token}`},signal:AbortSignal.timeout(3000)});if(!r.ok)return null;const user=await r.json();return typeof user.id==='string'?user.id:null;}catch{return null;}
+  const apiKey=process.env.FIREBASE_API_KEY;
+  if(!token||!apiKey)return null;
+  try{const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:token}),signal:AbortSignal.timeout(3000)});if(!r.ok)return null;const data=await r.json();const id=data.users?.[0]?.localId;return typeof id==='string'?id:null;}catch{return null;}
 }
 function checkRate(identifier){
   const now=Date.now();for(const [key,item] of requests)if(item.until<=now)requests.delete(key);

@@ -8,10 +8,10 @@ React 18, TypeScript, Vite, Framer Motion and Vercel Functions. Karakalpak (Lati
 
 - 16 source-linked programs, search and filters, saved grants, 12-month overview, preparation checklist, basic profile planning and JSON export.
 - Responsive navigation. On smaller screens, only the navigation row scrolls horizontally.
-- Browser-local storage when signed out; optional Google OAuth via Supabase Auth and cross-device saved grants, checklist and eligibility answers when configured.
-- Mentor applications stay private and pending until an administrator approves them. Only approved mentor profiles enter the public directory. Mentor questions are sent to Supabase and success is shown only after the insert succeeds.
+- Browser-local storage when signed out; Google sign-in via Firebase Authentication and cross-device saved grants, checklist and eligibility answers in Firestore.
+- Mentor applications stay private and pending until an administrator approves them. Only approved mentor profiles enter the public directory. Mentor questions are written to Firestore and success is shown only after the write succeeds.
 - Server-side AI with direct Google Gemini API first and Vercel AI Gateway fallback. Keys are server-side only. The current prompt includes official program URLs and asks the model not to invent deadlines or eligibility.
-- SQL schema and RLS are in `supabase/migrations/`. This does not provision a Supabase project or configure Google OAuth by itself.
+- Firestore access rules are in `firestore.rules`, scoped to the named database in `firebase.json`.
 
 There are no seeded mentor profiles, user counts, ratings, confirmed current application deadlines or guaranteed eligibility claims. Grant `months` values are empty until an official current cycle is checked; the site asks users to confirm dates on official sources.
 
@@ -32,29 +32,21 @@ npm run check-links
 
 Use `vercel dev` or a Vercel deployment to exercise `/api/chat`; `vite preview` serves the static frontend only.
 
-## Supabase and Google OAuth setup
+## Firebase setup
 
-1. Create a Supabase project and copy its project URL and anon/publishable key.
-2. In Supabase **SQL Editor**, run [`supabase/migrations/202612150001_initial_schema.sql`](supabase/migrations/202612150001_initial_schema.sql). This creates profile, saved-grant, checklist, eligibility, mentor application, public approved-mentor directory, and private mentor-message tables and policies.
-3. In Supabase **Authentication → Providers**, enable Google. Create a Google OAuth 2.0 Web client in Google Cloud. In the Google client, add the Supabase callback shown by Supabase (usually `https://<project-ref>.supabase.co/auth/v1/callback`) as an authorized redirect URI. Add the client ID and client secret to the Supabase Google provider. Do not put the Google client secret in Vite variables.
-4. In Supabase **Authentication → URL Configuration**, set the site URL to `https://uni-grand.vercel.app` and allow the production domain plus the exact Vercel preview URLs you use. A wildcard preview pattern is convenient but grants redirects to matching preview hosts; keep it scoped to your project where possible.
-5. Add the matching values in Vercel **Project → Settings → Environment Variables**:
-   - `VITE_SUPABASE_URL` — browser Supabase project URL.
-   - `VITE_SUPABASE_ANON_KEY` — anon/publishable key; RLS is mandatory.
-   - `SUPABASE_URL` and `SUPABASE_ANON_KEY` — server-side copies used to verify a signed-in AI request. Never use a service-role key in the browser.
-6. Redeploy Vercel after adding the environment variables. For local work, copy `.env.example` to `.env.local` and use the matching values.
+This app uses Firebase Authentication and a named Cloud Firestore database. The current database ID is configured in `firebase.json`; the browser SDK connects to that ID instead of `(default)`.
 
-The anon key is intended for browser use; it does not grant access around RLS. The migration restricts account records to their owner, prevents users from changing their role, and permits only an admin RPC to approve/reject mentor applications.
+1. In Firebase **Authentication → Sign-in method**, enable Google. Add `uni-grand.vercel.app` under **Settings → Authorized domains** if it is not already listed.
+2. Register a Web app in **Project Overview → Add app → Web** and copy its `firebaseConfig` values into `.env.local` using the variable names in `.env.example`.
+3. In Cloud Firestore, open the configured `ai-studio-...` database and select its **Rules** tab. Publish the contents of [`firestore.rules`](firestore.rules) for that database. Alternatively, use Firebase CLI with the checked-in `firebase.json` and `firebase deploy --only firestore:rules`.
+4. Add the same `VITE_FIREBASE_*` values to Vercel **Project → Settings → Environment Variables**. Also add `FIREBASE_API_KEY` with the Firebase Web API key for the server-side AI token lookup. These Firebase web config values are public client configuration; never upload a service-account private key.
+5. Redeploy Vercel after adding the variables. The web app uses Firebase popup sign-in, so allow popups for the site in the browser.
+
+Firestore rules keep profiles, saved grants, checklists and eligibility data private to each user. Admin privileges do not come from a profile field: to designate the trusted owner account, get its UID from **Authentication → Users**, then create a document at `admins/{UID}` in the configured database. Keep writes to the `admins` collection disabled for client users. Only that account can read pending applications and approve or reject mentors.
 
 ### Set the first administrator
 
-After your own Google account has signed in once, find that account's UUID in Supabase **Authentication → Users**. In the SQL Editor, run this only for your own trusted account:
-
-```sql
-update public.profiles set role='admin' where id='YOUR_AUTH_USER_UUID';
-```
-
-There is intentionally no public admin registration button. Mentor review appears in the account menu only for a profile whose server-side role is `admin`.
+There is intentionally no public admin registration button. Mentor review appears in the account menu only when the signed-in UID has an `admins/{UID}` document in the configured database.
 
 ## Gemini and AI Gateway setup
 
@@ -73,7 +65,7 @@ Set `ALLOWED_ORIGINS` to comma-separated site origins (including the production 
 ALLOWED_ORIGINS=https://uni-grand.vercel.app,https://grandhub-silk.vercel.app,https://*.vercel.app
 ```
 
-The chat limits each request to 12 messages, 3,000 characters per message, 18,000 serialized characters, 1,200 generated tokens and 25 seconds. A signed-in request is associated with its Supabase user ID; anonymous requests use the caller IP. The eight-per-minute guard is in-memory per function instance, so it is best-effort and not a global distributed quota. Chat messages go to the selected AI provider and are not stored by this app. Don't enter sensitive personal data. The UI reminds users to verify facts and deadlines through official sources.
+The chat limits each request to 12 messages, 3,000 characters per message, 18,000 serialized characters, 1,200 generated tokens and 25 seconds. A signed-in request is associated with its Firebase user ID; anonymous requests use the caller IP. The eight-per-minute guard is in-memory per function instance, so it is best-effort and not a global distributed quota. Chat messages go to the selected AI provider and are not stored by this app. Don't enter sensitive personal data. The UI reminds users to verify facts and deadlines through official sources.
 
 ## Verified official links
 
@@ -83,8 +75,8 @@ The chat limits each request to 12 messages, 3,000 characters per message, 18,00
 
 - Signed-out bookmarks, checklist, language, theme and eligibility answers are stored in this browser. On first Google sign-in, the saved list and checklist are merged into the account. Later sign-ins load account data from Supabase.
 - Mentor application contact details remain private in `mentor_applications`; public mentor cards come from `mentor_directory` after admin approval. Student-to-mentor messages are readable only by their sender, recipient and admin.
-- An account cannot promote itself to `admin` or `mentor` by editing its profile. Approval runs through the RLS-checked `review_mentor_application` function.
-- Mentor authentication, data sync and approval require a Supabase project, the SQL migration and Google provider credentials. Until those are configured, sign-in is unavailable and local planning still works.
+- An account cannot promote itself to `admin` or `mentor` by editing its profile. Admin membership is controlled through the Firestore `admins` collection, which client rules do not allow users to change.
+- Mentor authentication, data sync and approval require Firebase Authentication, the named Firestore database and its rules to be configured. Until those are configured, sign-in is unavailable and local planning still works.
 
 ## Assets and attribution
 

@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    match /admins/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list, create, update, delete: if false;
+    }
+
+    match /profiles/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['display_name', 'avatar_url', 'onboarding_completed', 'created_at'])
+        && request.resource.data.onboarding_completed == false;
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['display_name', 'avatar_url', 'onboarding_completed']);
+      allow delete: if false;
+    }
+
+    match /saved_grants/{uid}/items/{grantId} {
+      allow read, create, delete: if isOwner(uid);
+      allow update: if false;
+    }
+
+    match /checklists/{uid}/items/{taskId} {
+      allow read, create, delete: if isOwner(uid);
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['completed', 'updated_at']);
+    }
+
+    match /eligibility_answers/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['answers', 'updated_at'])
+        && request.resource.data.answers is map;
+      allow delete: if false;
+    }
+
+    match /mentor_applications/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(uid)
+        && request.resource.data.user_id == uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['user_id', 'full_name', 'field', 'experience', 'languages', 'bio', 'contact', 'status', 'created_at', 'updated_at']);
+      allow update: if isAdmin() || (isOwner(uid)
+        && resource.data.status == 'rejected'
+        && request.resource.data.status == 'pending'
+        && request.resource.data.user_id == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['full_name', 'field', 'experience', 'languages', 'bio', 'contact', 'status', 'updated_at']));
+      allow delete: if isAdmin();
+    }
+
+    match /mentor_directory/{uid} {
+      allow read: if resource.data.status == 'approved' || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /mentor_messages/{messageId} {
+      allow create: if signedIn()
+        && request.resource.data.student_id == request.auth.uid
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 2000
+        && get(/databases/$(database)/documents/mentor_directory/$(request.resource.data.mentor_id)).data.status == 'approved';
+      allow read: if signedIn() && (resource.data.student_id == request.auth.uid || resource.data.mentor_id == request.auth.uid || isAdmin());
+      allow update, delete: if false;
+    }
+  }
+}

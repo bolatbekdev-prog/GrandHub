@@ -15,18 +15,19 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "firebase": "^12.9.0",
+    "framer-motion": "^11.3.31",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "framer-motion": "^11.3.31"
+    "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "vite": "^8.3.8",
-    "typescript": "^5.5.4",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^22.0.0",
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^6.3.0",
-    "@tailwindcss/vite": "^4.3.5",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.5.4",
+    "vite": "^8.3.8"
   }
 }
