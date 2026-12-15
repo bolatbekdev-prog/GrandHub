@@ -86,7 +86,6 @@ export default function App(){
 
   return <div className={light?'app light':'app'}>
     <a className="skip" href="#main">{lang==='en'?'Skip to content':lang==='ru'?'Перейти к содержимому':lang==='kaa'?'Tiykarǵı mazmunǵa ótiw':'Asosiy mazmunga o‘tish'}</a>
-    <div className="site-topline">{t(lang,'university')}</div>
     <header className="site-header">
       <div className="header-main"><button className="brand" onClick={()=>go('home')} aria-label="Uni grand"><img className="brand-logo" src="/assets/uni-grand-logo.png" alt="" width="44" height="44"/>Uni <span>grand</span></button>
         <div className="header-actions"><label className="language-picker"><span className="sr-only">Language</span><select value={lang} onChange={e=>setLang(e.target.value as Language)} aria-label="Language">{languages.map(v=><option key={v.id} value={v.id}>{v.label}</option>)}</select></label><button className="theme" aria-label="Toggle color theme" onClick={()=>setLight(v=>!v)}>{light?'☾':'☼'}</button>
