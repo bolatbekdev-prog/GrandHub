@@ -6,7 +6,7 @@ Scholarship discovery and preparation workspace built with React, TypeScript, Vi
 
 - Official Chevening, Erasmus Mundus and DAAD links; search and country filters
 - Browser-local saved programs, checklist, progress and JSON export
-- Gemini chat through a server-only Vercel AI Gateway endpoint
+- Gemini chat through a server-only Google Gemini API endpoint
 - Navy/gold winter identity using the supplied logo, glass globe and reduced-motion-aware scroll effects
 - Responsive navigation, light/dark themes and privacy FAQ
 
@@ -16,9 +16,12 @@ Fictional mentors and the simulated community are no longer exposed. Existing br
 
 Use Node 20.19+ or 22.12+. Run `npm ci`, `npm run dev`, and `npm run build` (includes TypeScript checking). `npm run preview` serves the static build only; use `vercel dev` or a Vercel deployment to test `/api/chat`.
 
-On Vercel, chat authenticates using the per-request `x-vercel-oidc-token` (or `VERCEL_OIDC_TOKEN` locally), or an existing server-only `AI_GATEWAY_API_KEY`. AI Gateway access/credits must be enabled for the team. Model: `google/gemini-3.5-flash-lite`, verified in the live catalog. Never put credentials in VITE variables. Requests are limited to 12 messages, 18,000 serialized characters, 1,200 output tokens and a 25-second upstream timeout. Error responses never expose credentials or raw provider errors.
+On Vercel, set `GEMINI_API_KEY` as a Production Secret using a Google AI Studio project on the free tier, with billing disabled. Redeploy after adding the key. No AI Gateway or card verification is used. Model: `gemini-3.5-flash-lite`, whose standard input/output free tier was verified in the official pricing page. Free requests are quota-limited and depend on account/region availability; the application cannot determine or change the Google project's billing tier. Never use a VITE-prefixed secret.
 
-Chat text is sent through Vercel AI Gateway to Google; it is not saved by the application. Avoid sensitive personal information. Configure a project budget and edge rate limit before increasing public traffic.
+Requests are limited to 12 messages, 18,000 serialized characters, 1,200 output tokens and a 25-second timeout. An in-memory burst guard allows eight requests per minute per IP per instance; this is not a distributed rate limit. Provider errors never expose credentials or raw responses. Run `node --test tests/chat.test.mjs` for request validation, REST mapping and error handling tests.
+
+Chat text goes directly from the server to Google and is not saved by the application. Google's free tier may use content to improve its products. Avoid sensitive personal information. Official references: https://ai.google.dev/gemini-api/docs/pricing and https://ai.google.dev/api/generate-content.
+
 
 ## Visual assets
 
