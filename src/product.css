@@ -55,15 +55,21 @@ body { overflow-x: hidden; }
 footer { flex-wrap:wrap; }
 footer>div { flex-wrap:wrap; align-items:center; }
 @media(max-width:1450px) {
-  .site-header { width:calc(100% - 32px); min-height:0; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"brand actions" "nav nav"; gap:8px 16px; padding:10px 18px 8px; }
+  .site-header { width:calc(100% - 32px); min-height:0; grid-template-columns:max-content minmax(0,1fr) max-content; grid-template-areas:"brand nav actions"; gap:8px; padding:8px 14px; }
   .header-main .brand { grid-area:brand; }
   .header-actions { grid-area:actions; }
-  .nav-row { justify-content:flex-start; flex-wrap:nowrap; }
-  .nav-row button { font-size:12px; padding-inline:10px; }
+  .header-main .brand { font-size:clamp(15px,1.5vw,20px); }
+  .header-main .brand-logo { width:clamp(34px,3vw,42px); height:clamp(34px,3vw,42px); margin-right:4px; }
+  .header-actions,.auth-buttons { gap:clamp(4px,.55vw,8px); }
+  .language-picker select { width:clamp(100px,10vw,132px); max-width:132px; min-height:36px; padding:6px 20px 6px 8px; font-size:clamp(9px,.85vw,11px); }
+  .header-actions .theme { width:34px; height:34px; font-size:17px; }
+  .auth-buttons .outline,.auth-buttons .primary { padding:8px clamp(7px,.7vw,10px); font-size:clamp(9px,.85vw,11px); }
+  .nav-row { justify-content:center; flex-wrap:nowrap; gap:1px; }
+  .nav-row button { min-height:34px; padding:6px clamp(3px,.42vw,7px); font-size:clamp(8px,.8vw,11px); }
   .grant-filters { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
 @media(max-width:760px) {
-  .site-header { position:sticky; top:6px; width:calc(100% - 20px); gap:7px 8px; padding:8px 10px 6px; border-radius:18px; }
+  .site-header { position:sticky; top:6px; width:calc(100% - 20px); grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"brand actions" "nav nav"; gap:7px 8px; padding:8px 10px 6px; border-radius:18px; }
   .header-main { min-height:0; gap:6px; }
   .header-main .brand { font-size:18px; }
   .header-main .brand-logo { width:34px; height:34px; margin-right:3px; }
